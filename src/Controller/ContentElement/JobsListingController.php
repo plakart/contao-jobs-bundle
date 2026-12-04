@@ -26,6 +26,7 @@ use Contao\PageModel;
 use Contao\Pagination;
 use Contao\StringUtil;
 use Plakart\ContaoJobsBundle\Helper\PrepareJobData;
+use Plakart\ContaoJobsBundle\Model\PlakartJobsLocationsModel;
 use Plakart\ContaoJobsBundle\Model\PlakartJobsModel;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,6 +42,11 @@ class JobsListingController extends AbstractContentElementController
     ];
 
     /**
+     * URL value of the "all locations" filter link.
+     */
+    private const LOCATION_ALL = 'all';
+
+    /**
      * @param object|null $paginationFactory The pagination factory of Contao >= 5.7
      */
     public function __construct(
@@ -52,9 +58,11 @@ class JobsListingController extends AbstractContentElementController
     {
         $categories = StringUtil::deserialize($model->jobsCategories, true);
         $featured = (string) ($model->jobsFeatured ?: PlakartJobsModel::FEATURED_ALL);
+        $excludeCategories = StringUtil::deserialize($model->jobsCategoriesExclude, true);
+        $location = $this->addLocationFilter($template, $model, $request);
 
         // Total number of items, optionally limited by the element settings
-        $total = PlakartJobsModel::countPublishedByFilter($categories, $featured);
+        $total = PlakartJobsModel::countPublishedByFilter($categories, $featured, $excludeCategories, $location);
         $limit = (int) $model->numberOfItems;
 
         if ($limit > 0) {
@@ -82,7 +90,7 @@ class JobsListingController extends AbstractContentElementController
         $readerPage = $model->jumpTo ? PageModel::findById($model->jumpTo) : null;
         $jobs = [];
 
-        foreach (PlakartJobsModel::findPublishedByFilter($categories, $featured, $options) ?? [] as $job) {
+        foreach (PlakartJobsModel::findPublishedByFilter($categories, $featured, $options, $excludeCategories, $location) ?? [] as $job) {
             $data = PrepareJobData::forTemplate($job, $model->size);
             $data['readerPage'] = null !== $readerPage;
             $data['url'] = $readerPage ? PrepareJobData::url($readerPage, (string) $job->alias) : null;
@@ -100,6 +108,89 @@ class JobsListingController extends AbstractContentElementController
         $template->total = $total;
 
         return $template->getResponse();
+    }
+
+    /**
+     * Adds the front end location filter to the template and returns the ID of
+     * the active location (0 = no location filter).
+     */
+    private function addLocationFilter(FragmentTemplate $template, ContentModel $model, Request $request): int
+    {
+        $anchor = 'job-location-filter-'.$model->id;
+
+        $template->locationFilter = [];
+        $template->activeLocation = 0;
+        $template->filterAnchor = $anchor;
+
+        $locations = [];
+
+        foreach (StringUtil::deserialize($model->jobsLocationFilter, true) as $id) {
+            $id = (int) $id;
+
+            if ($id > 0 && !isset($locations[$id]) && null !== ($location = PlakartJobsLocationsModel::findById($id))) {
+                $locations[$id] = $location;
+            }
+        }
+
+        if ([] === $locations) {
+            return 0;
+        }
+
+        $showAll = (bool) $model->jobsLocationShowAll;
+        $parameter = 'location_j'.$model->id;
+        $query = $request->query->all();
+        $requested = $query[$parameter] ?? null;
+        $default = (int) $model->jobsLocationDefault;
+
+        // Invalid values silently fall back to the default
+        if ($showAll && self::LOCATION_ALL === $requested) {
+            $active = 0;
+        } elseif (\is_string($requested) && $requested === (string) (int) $requested && isset($locations[(int) $requested])) {
+            $active = (int) $requested;
+        } elseif (isset($locations[$default])) {
+            $active = $default;
+        } elseif ($showAll) {
+            $active = 0;
+        } else {
+            $active = array_key_first($locations);
+        }
+
+        // Changing the location starts at the first page again
+        unset($query[$parameter], $query['page_j'.$model->id]);
+
+        $baseUrl = $request->getBaseUrl().$request->getPathInfo();
+        $url = static fn (string $value): string => $baseUrl.'?'.http_build_query([...$query, $parameter => $value], '', '&').'#'.$anchor;
+
+        $filter = [];
+
+        if ($showAll) {
+            $filter[] = [
+                'id' => 0,
+                'all' => true,
+                'title' => null,
+                'city' => null,
+                'url' => $url(self::LOCATION_ALL),
+                'active' => 0 === $active,
+            ];
+        }
+
+        foreach ($locations as $id => $location) {
+            $filter[] = [
+                'id' => $id,
+                'all' => false,
+                'title' => (string) $location->title,
+                'city' => (string) $location->city,
+                'url' => $url((string) $id),
+                'active' => $id === $active,
+            ];
+
+            $this->tagResponse('contao.db.tl_plakart_jobs_locations.'.$id);
+        }
+
+        $template->locationFilter = $filter;
+        $template->activeLocation = $active;
+
+        return $active;
     }
 
     /**

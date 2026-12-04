@@ -22,6 +22,9 @@ $GLOBALS['TL_LANG']['MSC']['plakart_jobs'] =
     'invalidJob' => 'Das ausgewählte Stellenangebot ist nicht mehr verfügbar.',
     'locations' => 'Standorte',
     'contacts' => 'Ihre Ansprechpartner',
+    'locationFilter' => 'Standort auswählen',
+    'allLocations' => 'Alle',
+    'noJobsAtLocation' => 'Aktuell keine Stellenangebote an diesem Standort.',
 ];
 
 // WIDGET

@@ -10,8 +10,35 @@
       locations      list of assigned locations
       contacts       list of assigned contact persons
       company        the company (title, url, address, logoUrl) or null
+
+    Location filter (only if locations are selected in the element):
+      locationFilter list of links (id, all, title, city, url, active)
+      activeLocation ID of the active location (0 = all locations)
+      filterAnchor   ID of the filter, used as anchor in the filter links
 #}
 {% block content %}
+    {% block locationFilter %}
+        {% if locationFilter %}
+            <nav class="job-location-filter" id="{{ filterAnchor }}" aria-label="{{ 'MSC.plakart_jobs.locationFilter'|trans({}, 'contao_default') }}">
+                <ul>
+                    {% for item in locationFilter %}
+                        <li>
+                            <a href="{{ item.url }}"{% if item.active %} class="active" aria-current="true"{% endif %}>
+                                {{- item.all ? 'MSC.plakart_jobs.allLocations'|trans({}, 'contao_default') : item.title -}}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endblock %}
+
+    {% block empty %}
+        {% if not jobs and locationFilter %}
+            <p class="empty">{{ 'MSC.plakart_jobs.noJobsAtLocation'|trans({}, 'contao_default') }}</p>
+        {% endif %}
+    {% endblock %}
+
     {% for job in jobs %}
         {% block jobItem %}
         <div class="job_item{% if job.featured %} featured{% endif %} {{ job.cssClass }}">

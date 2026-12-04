@@ -31,6 +31,7 @@ class JobOptionsListener
      */
     #[AsCallback(table: 'tl_plakart_jobs', target: 'fields.categories.options')]
     #[AsCallback(table: 'tl_content', target: 'fields.jobsCategories.options')]
+    #[AsCallback(table: 'tl_content', target: 'fields.jobsCategoriesExclude.options')]
     public function categories(): array
     {
         return $this->connection->fetchAllKeyValue('SELECT alias, title FROM tl_plakart_jobs_categories ORDER BY title');
@@ -40,6 +41,8 @@ class JobOptionsListener
      * @return array<int, string> id => label
      */
     #[AsCallback(table: 'tl_plakart_jobs', target: 'fields.locations.options')]
+    #[AsCallback(table: 'tl_content', target: 'fields.jobsLocationFilter.options')]
+    #[AsCallback(table: 'tl_content', target: 'fields.jobsLocationDefault.options')]
     public function locations(): array
     {
         $options = [];

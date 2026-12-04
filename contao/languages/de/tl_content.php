@@ -34,3 +34,10 @@ $GLOBALS['TL_LANG']['tl_content']['jobsFeaturedOptions'] = [
     'featured' => 'Nur hervorgehobene Jobs anzeigen',
     'unfeatured' => 'Hervorgehobene Jobs überspringen',
 ];
+
+// Category exclusion and location filter
+$GLOBALS['TL_LANG']['tl_content']['plakartjobs_filter_legend'] = 'Standortfilter';
+$GLOBALS['TL_LANG']['tl_content']['jobsCategoriesExclude'] = ['Kategorien ausschließen', 'Stellenangebote aus den ausgewählten Kategorien nicht anzeigen. Jobs ohne Kategorie werden immer angezeigt.'];
+$GLOBALS['TL_LANG']['tl_content']['jobsLocationFilter'] = ['Standorte im Filter', 'Diese Standorte erscheinen als Filter über der Liste. Die Reihenfolge lässt sich per Drag & Drop ändern. Ohne Auswahl wird kein Filter angezeigt.'];
+$GLOBALS['TL_LANG']['tl_content']['jobsLocationDefault'] = ['Standard-Standort', 'Dieser Standort ist aktiv, solange der Besucher nichts ausgewählt hat. Ohne Auswahl gilt der erste Standort im Filter (bzw. „Alle“, falls aktiviert).'];
+$GLOBALS['TL_LANG']['tl_content']['jobsLocationShowAll'] = ['Option „Alle“ anzeigen', 'Zusätzlich einen Filter-Link für alle Standorte anzeigen.'];

@@ -49,11 +49,39 @@ vendor/bin/contao-console contao:migrate
 ### Inhaltselement „Job-Liste“
 
 - Filter nach Kategorien
+- Kategorien ausschließen (z. B. alle Jobs außer „Ausbildung“); Jobs ohne Kategorie werden nie ausgeschlossen
 - alle, nur hervorgehobene oder keine hervorgehobenen Jobs
 - Sortierung nach Datum oder Titel
 - Gesamtzahl und Elemente pro Seite (Pagination)
+- optionaler Standortfilter im Frontend (siehe unten)
 
 Angezeigt werden nur veröffentlichte Jobs innerhalb ihres Anzeigezeitraums.
+
+#### Standortfilter
+
+Unter **Standortfilter** werden die Standorte gewählt, die als Filter-Links über
+der Liste erscheinen (Reihenfolge per Drag & Drop). Ohne Auswahl gibt es keinen
+Filter und die Liste verhält sich wie bisher.
+
+- **Standard-Standort**: aktiv, solange der Besucher nichts gewählt hat. Ohne
+  Angabe gilt der erste Standort im Filter bzw. „Alle“, falls aktiviert.
+- **Option „Alle“ anzeigen**: zusätzlicher Link für alle Standorte.
+
+Der Filter arbeitet mit dem URL-Parameter `location_j<Element-ID>=<Standort-ID>`
+(„Alle“: `=all`). Mehrere Listen auf einer Seite beeinflussen sich daher nicht,
+gefilterte Ansichten lassen sich verlinken, und beim Blättern bleibt der
+Standort erhalten. Ein Standortwechsel beginnt wieder auf Seite 1, ungültige
+Werte führen zum Standard-Standort. Die Links springen per Anker
+`#job-location-filter-<Element-ID>` zur Liste; der aktive Link hat die Klasse
+`active`. Ist an einem Standort kein Job vorhanden, erscheint ein Hinweistext.
+
+Das Bundle bringt keine Styles mit. Beispiel für eine Tab-Optik im Theme:
+
+```css
+.job-location-filter ul { display: flex; gap: .5rem; list-style: none; padding: 0; }
+.job-location-filter a { display: block; padding: .5rem 1rem; border: 1px solid currentColor; text-decoration: none; }
+.job-location-filter a.active { color: #fff; background: #333; border-color: #333; }
+```
 
 ### Unternehmen
 
